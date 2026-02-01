@@ -6,6 +6,8 @@ import {Donation} from "../src/Donation.sol";
 contract DonationTest is Test {
     Donation donation;
 
+    receive() external payable {}
+
     function setUp() public{
         donation = new Donation();
     }
@@ -25,5 +27,28 @@ contract DonationTest is Test {
         require(success2, "Second tx failed");
         console.log('address(this) value.....', donation.getDonation(address(this)));
         assertEq(donation.getDonation(address(this)), 4 ether);
+    }
+
+    function test_Withdraw()public {
+        vm.deal(address(this), 10 ether);
+        address(donation).call{value:2 ether}("");
+        assertEq(address(donation).balance, 2 ether);
+        vm.deal(address(this), 8 ether);
+        donation.withdraw();
+        assertEq(address(donation).balance, 0);
+        assertEq(address(this).balance, 10 ether);
+    }
+
+    function test_notOwnerTryToWithdraw() public {
+        vm.deal(address(this), 10 ether);
+        address(donation).call{value: 3 ether}('');
+        assertEq(address(donation).balance, 3 ether);
+        address randomUser = address(0x1234);
+        console.log('randomUser***', randomUser);
+        vm.prank(randomUser);
+
+        vm.expectRevert('You are not the owner');
+
+        donation.withdraw();
     }
 }
