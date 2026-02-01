@@ -5,6 +5,8 @@ import {Donation} from "../src/Donation.sol";
 
 contract DonationTest is Test {
     Donation donation;
+    event  DonationReceived(address indexed donor, uint256 amount);
+    event  Withdrawn(address indexed owner, uint256 amount);
 
     receive() external payable {}
 
@@ -49,6 +51,21 @@ contract DonationTest is Test {
 
         vm.expectRevert('You are not the owner');
 
+        donation.withdraw();
+    }
+
+    function test_EmitDonationReceived() public {
+        vm.deal(address(this), 10 ether);
+        vm.expectEmit(true, false, false, true);
+        emit DonationReceived(address(this), 2 ether);
+        address(donation).call{value: 2 ether}("");
+    }
+
+    function testEmitWithdrawnEvent() public {
+        vm.deal(address(this), 10 ether);
+        address(donation).call{value: 2 ether}("");
+        vm.expectEmit(true, false, false, true);
+        emit Withdrawn(address(this), 2 ether);
         donation.withdraw();
     }
 }
