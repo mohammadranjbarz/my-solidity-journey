@@ -14,6 +14,7 @@ contract DonationTest is Test {
         donation = new Donation();
     }
 
+
     function test_GetDonation() public {
         vm.deal(address(this), 10 ether);
         (bool success, ) = address(donation).call{value: 1 ether}("");
@@ -67,5 +68,21 @@ contract DonationTest is Test {
         vm.expectEmit(true, false, false, true);
         emit Withdrawn(address(this), 2 ether);
         donation.withdraw();
+    }
+
+    function testAddDonor() public {
+        vm.deal(address(this), 10 ether);
+        assertEq(donation.getDonors().length, 0);
+        address(donation).call{value: 2 ether}("");
+        assertEq(donation.getDonors()[0], address(this));
+    }
+
+    function testNoDuplicateDonors() public{
+        vm.deal(address(this), 10 ether);
+        assertEq(donation.getDonors().length, 0);
+        address(donation).call{value:2 ether}("");
+        assertEq(donation.getDonors().length, 1);
+        address(donation).call{value:1 ether}("");
+        assertEq(donation.getDonors().length, 1);
     }
 }
