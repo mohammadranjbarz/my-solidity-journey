@@ -83,4 +83,10 @@ contract DonationTest is Test {
         address(donation).call{value:1 ether}("");
         assertEq(donation.getDonors().length, 1);
     }
+
+    function testInvalidDonationAmount() public{
+        vm.deal(address(this),10  ether);
+        vm.expectRevert(Donation.InvalidDonation.selector);
+        address(donation).call{value: 0}("");
+    }
 }
