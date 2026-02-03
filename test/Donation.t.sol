@@ -49,9 +49,7 @@ contract DonationTest is Test {
         address randomUser = address(0x1234);
         console.log('randomUser***', randomUser);
         vm.prank(randomUser);
-
-        vm.expectRevert('You are not the owner');
-
+        vm.expectRevert(Donation.NotOwner.selector);
         donation.withdraw();
     }
 

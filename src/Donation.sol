@@ -8,6 +8,10 @@ contract Donation {
     event  DonationReceived(address indexed donor, uint256 amount);
     event  Withdrawn(address indexed owner, uint256 amount);
 
+    error NotOwner();
+    error InsufficientBalance();
+
+
     address [] donors;
 
     constructor(){
@@ -46,7 +50,7 @@ contract Donation {
     }
 
     function withdraw() public {
-        require(msg.sender == owner, 'You are not the owner');
+        if(msg.sender != owner) revert NotOwner();
         uint256 balance = address(this).balance;
         payable(owner).transfer(address(this).balance);
         emit Withdrawn(owner, balance);
