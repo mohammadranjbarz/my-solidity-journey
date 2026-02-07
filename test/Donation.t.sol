@@ -2,7 +2,7 @@ pragma solidity ^0.8.3;
 
 import {Test, console} from "forge-std/Test.sol";
 import {Donation} from "../src/Donation.sol";
-import "
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 contract DonationTest is Test {
     Donation donation;
@@ -50,7 +50,7 @@ contract DonationTest is Test {
         address randomUser = address(0x1234);
         console.log('randomUser***', randomUser);
         vm.prank(randomUser);
-        vm.expectRevert(Donation.NotOwner.selector);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, randomUser));
         donation.withdraw();
     }
 
@@ -89,5 +89,12 @@ contract DonationTest is Test {
         vm.deal(address(this),10  ether);
         vm.expectRevert(Donation.InvalidDonation.selector);
         address(donation).call{value: 0}("");
+    }
+
+    function testTransferOwnership() public{
+        assertEq(donation.owner(),address(this));
+        address newOwner = address(0x123);
+        donation.transferOwnership(newOwner);
+        assertEq(donation.owner(),newOwner);
     }
 }

@@ -1,8 +1,10 @@
 pragma solidity ^0.8.13;
+import "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
+import "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
  
-contract Donation {
+contract Donation is Ownable, ReentrancyGuard{
     mapping(address => uint256) public donations;
-    address public owner;
 
     // Events
     event  DonationReceived(address indexed donor, uint256 amount);
@@ -15,8 +17,7 @@ contract Donation {
 
     address [] donors;
 
-    constructor(){
-        owner = msg.sender;
+    constructor() Ownable(msg.sender){
     }
 
 
@@ -24,11 +25,6 @@ contract Donation {
         donations[msg.sender] += msg.value;
         emit DonationReceived(msg.sender, msg.value);
         addDonor(msg.sender);
-    }
-
-    modifier onlyOwner(){
-        if(msg.sender != owner) revert NotOwner();
-        _;
     }
 
     modifier validDonation(){
@@ -60,10 +56,10 @@ contract Donation {
         return donations[_donor];
     }
 
-    function withdraw() public onlyOwner {
+    function withdraw() public onlyOwner notReentrant {
         uint256 balance = address(this).balance;
-        payable(owner).transfer(address(this).balance);
-        emit Withdrawn(owner, balance);
+        payable(owner()).transfer(address(this).balance);
+        emit Withdrawn(owner(), balance);
     }
 
 }
